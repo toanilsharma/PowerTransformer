@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Power Transformer Engineering Platform</title>
+    
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Power Transformer Engineering Platform">
+    <meta name="description" content="Global Standards, Advanced Diagnostics, DGA Tools, and Reliability Engineering for Power Transformers. References IEC 60076, IEEE C57, ISO 17025.">
+    <meta name="keywords" content="Transformer, DGA, IEC 60076, IEEE C57, Electrical Engineering, Power Systems, Oil Analysis, Asset Management">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="English">
+    <meta name="author" content="PT-ENG Platform">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://transformer-platform.engineering/">
+    <meta property="og:title" content="Power Transformer Engineering Platform">
+    <meta property="og:description" content="Professional engineering tools for transformer design, diagnostics, and reliability.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1497436072909-60f360e1d4b0?auto=format&fit=crop&w=1200&q=80">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://transformer-platform.engineering/">
+    <meta property="twitter:title" content="Power Transformer Engineering Platform">
+    <meta property="twitter:description" content="Professional engineering tools for transformer design, diagnostics, and reliability.">
+    <meta property="twitter:image" content="https://images.unsplash.com/photo-1497436072909-60f360e1d4b0?auto=format&fit=crop&w=1200&q=80">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+      body { font-family: 'Inter', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+      /* Print Styles for PDF Generation */
+      @media print {
+        body { background: white; color: black; }
+        header, footer, aside, .no-print, button { display: none !important; }
+        main { width: 100% !important; margin: 0 !important; padding: 0 !important; display: block !important; }
+        .container { max-width: 100% !important; padding: 0 !important; }
+        /* Force background graphics for charts */
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .card, .border { border: 1px solid #ddd !important; box-shadow: none !important; }
+        /* Ensure charts break pages nicely */
+        .page-break { page-break-before: always; }
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#0f172a', // Slate 900
+              secondary: '#3b82f6', // Blue 500
+              accent: '#f59e0b', // Amber 500
+              success: '#10b981',
+              danger: '#ef4444',
+              'eng-gray': '#f1f5f9',
+            }
+          }
+        }
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "recharts": "https://aistudiocdn.com/recharts@^3.4.1",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
