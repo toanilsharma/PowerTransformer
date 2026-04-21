@@ -19,7 +19,7 @@ export enum View {
 
 export interface NavItem {
   label: string;
-  view: View;
+  path: string;
   icon: React.FC<any>;
 }
 
