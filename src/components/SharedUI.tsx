@@ -1,13 +1,13 @@
-
 import React from 'react';
 import { LucideIcon, Share2, AlertCircle, CheckCircle, Info, Menu, X, Linkedin, Twitter, Facebook, ChevronRight, Send, ChevronDown, Shield } from 'lucide-react';
-import { View, NavItem } from '../types';
+import { NavItem } from '../types';
+import { Link, useLocation } from 'react-router-dom';
 
 // --- Components ---
 
 export const Breadcrumb: React.FC<{ path: string[] }> = ({ path }) => (
   <div className="flex items-center text-xs text-slate-500 mb-6">
-    <span className="hover:text-secondary cursor-pointer">Home</span>
+    <Link to="/" className="hover:text-secondary cursor-pointer">Home</Link>
     {path.map((item, i) => (
       <React.Fragment key={i}>
         <ChevronRight size={12} className="mx-2" />
@@ -96,11 +96,11 @@ export const SocialShare: React.FC<{ url?: string, title?: string }> = ({
     <div className="flex items-center gap-2 mt-8 pt-6 border-t border-slate-100 no-print">
       <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Share Engineering Data</span>
       <div className="flex gap-2">
-        <button onClick={() => openShare(links.linkedin)} className="p-2 text-blue-700 bg-blue-50 rounded hover:bg-blue-100 transition-colors" title="Share on LinkedIn"><Linkedin size={16} /></button>
-        <button onClick={() => openShare(links.twitter)} className="p-2 text-sky-500 bg-sky-50 rounded hover:bg-sky-100 transition-colors" title="Share on X (Twitter)"><Twitter size={16} /></button>
-        <button onClick={() => openShare(links.facebook)} className="p-2 text-blue-800 bg-blue-50 rounded hover:bg-blue-100 transition-colors" title="Share on Facebook"><Facebook size={16} /></button>
-        <button onClick={() => openShare(links.whatsapp)} className="p-2 text-green-600 bg-green-50 rounded hover:bg-green-100 transition-colors" title="Share on WhatsApp"><Share2 size={16} /></button>
-        <button onClick={() => openShare(links.telegram)} className="p-2 text-sky-600 bg-sky-50 rounded hover:bg-sky-100 transition-colors" title="Share on Telegram"><Send size={16} /></button>
+        <button aria-label="Share on LinkedIn" onClick={() => openShare(links.linkedin)} className="p-2 text-blue-700 bg-blue-50 rounded hover:bg-blue-100 transition-colors" title="Share on LinkedIn"><Linkedin size={16} /></button>
+        <button aria-label="Share on X" onClick={() => openShare(links.twitter)} className="p-2 text-sky-500 bg-sky-50 rounded hover:bg-sky-100 transition-colors" title="Share on X (Twitter)"><Twitter size={16} /></button>
+        <button aria-label="Share on Facebook" onClick={() => openShare(links.facebook)} className="p-2 text-blue-800 bg-blue-50 rounded hover:bg-blue-100 transition-colors" title="Share on Facebook"><Facebook size={16} /></button>
+        <button aria-label="Share on WhatsApp" onClick={() => openShare(links.whatsapp)} className="p-2 text-green-600 bg-green-50 rounded hover:bg-green-100 transition-colors" title="Share on WhatsApp"><Share2 size={16} /></button>
+        <button aria-label="Share on Telegram" onClick={() => openShare(links.telegram)} className="p-2 text-sky-600 bg-sky-50 rounded hover:bg-sky-100 transition-colors" title="Share on Telegram"><Send size={16} /></button>
       </div>
     </div>
   );
@@ -111,9 +111,6 @@ export const StructuredData: React.FC<{ data: object }> = ({ data }) => (
 );
 
 export const AdUnit: React.FC<{ format?: 'horizontal' | 'vertical' | 'square' }> = ({ format = 'horizontal' }) => {
-  // AdUnit kept for compatibility if needed, but rendering nothing as requested to remove banners.
-  // To completely remove visual elements, we return null or an empty fragment.
-  // If the user wants to re-enable later, they can uncomment the code.
   return null;
 };
 
@@ -186,120 +183,114 @@ export const NavDropdown: React.FC<{
 
 export const NavDropdownItem: React.FC<{ 
   label: string; 
-  view: View; 
-  onClick: (v: View) => void;
+  path: string; 
   active: boolean;
-}> = ({ label, view, onClick, active }) => (
-  <button
-    onClick={() => onClick(view)}
+}> = ({ label, path, active }) => (
+  <Link
+    to={path}
     className={`w-full text-left px-4 py-2 text-sm hover:bg-slate-50 flex items-center justify-between group ${
       active ? 'text-secondary font-semibold bg-blue-50' : 'text-slate-600'
     }`}
   >
     {label}
     {active && <CheckCircle size={14} />}
-  </button>
+  </Link>
 );
 
 
 // --- Layout Component ---
 
 export const Layout: React.FC<{ 
-  currentView: View; 
-  setView: (v: View) => void; 
   navItems: NavItem[]; 
   children: React.ReactNode 
-}> = ({ currentView, setView, navItems, children }) => {
+}> = ({ navItems, children }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const location = useLocation();
+  const currentPath = location.pathname;
 
   // Group views for Mega Menu
-  const engineeringTools = [View.DESIGN_LAB, View.OIL_LAB, View.TESTING, View.TROUBLESHOOTING];
-  const assetManagement = [View.RELIABILITY]; // Reliability view contains Asset Health Index
-  const knowledgeBase = [View.STANDARDS, View.LEARNING, View.TECH_HUB, View.QUIZ];
+  const engineeringTools = ['/design-lab', '/oil-lab', '/testing', '/troubleshooting'];
+  const assetManagement = ['/reliability'];
+  const knowledgeBase = ['/standards', '/learning', '/tech-hub', '/quiz'];
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
-      {/* Top Navigation */}
       <header className="bg-primary text-white sticky top-0 z-50 shadow-lg border-b border-slate-800 no-print">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => setView(View.HOME)}>
+          <Link to="/" className="flex items-center gap-3 cursor-pointer select-none">
             <div className="w-10 h-10 bg-gradient-to-br from-accent to-amber-600 rounded flex items-center justify-center font-bold text-primary shadow-lg">⚡</div>
             <div>
               <h1 className="font-bold text-xl leading-none tracking-tight text-white">Knowledge Platform</h1>
               <span className="text-[10px] text-slate-400 tracking-[0.2em] uppercase font-medium">Power Transformer Engineering</span>
             </div>
-          </div>
+          </Link>
 
-          {/* Desktop Nav - Mega Menu */}
           <nav className="hidden lg:flex gap-2">
-             <button 
-                onClick={() => setView(View.HOME)}
-                className={`px-3 py-2 rounded text-sm font-medium transition-all duration-200 hover:text-white ${currentView === View.HOME ? 'text-white' : 'text-slate-300'}`}
+             <Link 
+                to="/"
+                className={`px-3 py-2 rounded text-sm font-medium transition-all duration-200 hover:text-white ${currentPath === '/' ? 'text-white' : 'text-slate-300'}`}
              >
                 Home
-             </button>
+             </Link>
 
-             <NavDropdown label="Engineering Tools" icon={Info} isActive={engineeringTools.includes(currentView)}>
-                <NavDropdownItem label="Design Lab" view={View.DESIGN_LAB} onClick={setView} active={currentView === View.DESIGN_LAB} />
-                <NavDropdownItem label="Oil Diagnostics (DGA)" view={View.OIL_LAB} onClick={setView} active={currentView === View.OIL_LAB} />
-                <NavDropdownItem label="Testing Suite" view={View.TESTING} onClick={setView} active={currentView === View.TESTING} />
-                <NavDropdownItem label="Troubleshooting Wizard" view={View.TROUBLESHOOTING} onClick={setView} active={currentView === View.TROUBLESHOOTING} />
+             <NavDropdown label="Engineering Tools" icon={Info} isActive={engineeringTools.includes(currentPath)}>
+                <NavDropdownItem label="Design Lab" path="/design-lab" active={currentPath === '/design-lab'} />
+                <NavDropdownItem label="Oil Diagnostics (DGA)" path="/oil-lab" active={currentPath === '/oil-lab'} />
+                <NavDropdownItem label="Testing Suite" path="/testing" active={currentPath === '/testing'} />
+                <NavDropdownItem label="Troubleshooting Wizard" path="/troubleshooting" active={currentPath === '/troubleshooting'} />
              </NavDropdown>
 
-             <NavDropdown label="Asset Management" icon={Shield} isActive={assetManagement.includes(currentView)}>
-                <NavDropdownItem label="Asset Health Index" view={View.RELIABILITY} onClick={setView} active={currentView === View.RELIABILITY} />
-                <NavDropdownItem label="MTBF & Reliability" view={View.RELIABILITY} onClick={setView} active={currentView === View.RELIABILITY} />
-                <NavDropdownItem label="Risk Matrix" view={View.RELIABILITY} onClick={setView} active={currentView === View.RELIABILITY} />
+             <NavDropdown label="Asset Management" icon={Shield} isActive={assetManagement.includes(currentPath)}>
+                <NavDropdownItem label="Asset Health Index" path="/reliability" active={currentPath === '/reliability'} />
+                <NavDropdownItem label="MTBF & Reliability" path="/reliability" active={currentPath === '/reliability'} />
+                <NavDropdownItem label="Risk Matrix" path="/reliability" active={currentPath === '/reliability'} />
              </NavDropdown>
 
-             <NavDropdown label="Knowledge Base" icon={CheckCircle} isActive={knowledgeBase.includes(currentView)}>
-                <NavDropdownItem label="Standards Library" view={View.STANDARDS} onClick={setView} active={currentView === View.STANDARDS} />
-                <NavDropdownItem label="Learning Centre" view={View.LEARNING} onClick={setView} active={currentView === View.LEARNING} />
-                <NavDropdownItem label="Technology Hub" view={View.TECH_HUB} onClick={setView} active={currentView === View.TECH_HUB} />
-                <NavDropdownItem label="Certification Quiz" view={View.QUIZ} onClick={setView} active={currentView === View.QUIZ} />
+             <NavDropdown label="Knowledge Base" icon={CheckCircle} isActive={knowledgeBase.includes(currentPath)}>
+                <NavDropdownItem label="Standards Library" path="/standards" active={currentPath === '/standards'} />
+                <NavDropdownItem label="Learning Centre" path="/learning" active={currentPath === '/learning'} />
+                <NavDropdownItem label="Technology Hub" path="/tech-hub" active={currentPath === '/tech-hub'} />
+                <NavDropdownItem label="Certification Quiz" path="/quiz" active={currentPath === '/quiz'} />
              </NavDropdown>
           </nav>
 
-          <button className="lg:hidden p-2 text-slate-300 hover:text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          <button aria-label="Toggle mobile menu" className="lg:hidden p-2 text-slate-300 hover:text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X /> : <Menu />}
           </button>
         </div>
       </header>
 
-      {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 top-16 z-40 bg-slate-900/95 backdrop-blur-sm border-b border-slate-800 overflow-y-auto no-print">
           <div className="p-4 space-y-6">
             <div className="space-y-2">
                <h4 className="text-xs uppercase font-bold text-slate-500 tracking-wider mb-2">Tools</h4>
-               <button onClick={() => { setView(View.DESIGN_LAB); setMobileMenuOpen(false); }} className="w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Design Lab</button>
-               <button onClick={() => { setView(View.OIL_LAB); setMobileMenuOpen(false); }} className="w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Oil Diagnostics</button>
-               <button onClick={() => { setView(View.RELIABILITY); setMobileMenuOpen(false); }} className="w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Asset Health Index</button>
+               <Link to="/design-lab" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Design Lab</Link>
+               <Link to="/oil-lab" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Oil Diagnostics</Link>
+               <Link to="/reliability" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Asset Health Index</Link>
             </div>
             <div className="space-y-2">
                <h4 className="text-xs uppercase font-bold text-slate-500 tracking-wider mb-2">Learn</h4>
-               <button onClick={() => { setView(View.STANDARDS); setMobileMenuOpen(false); }} className="w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Standards</button>
-               <button onClick={() => { setView(View.QUIZ); setMobileMenuOpen(false); }} className="w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Quiz</button>
+               <Link to="/standards" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Standards</Link>
+               <Link to="/quiz" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Quiz</Link>
             </div>
           </div>
         </div>
       )}
 
-      {/* Main Content Area */}
       <main className="flex-grow container mx-auto px-4 py-8 flex flex-col xl:flex-row gap-8">
         
-        {/* Sidebar (Left) - Navigation */}
         <aside className="hidden xl:block w-64 shrink-0 space-y-6 no-print">
           <div className="bg-white rounded-lg shadow-sm p-1 border border-slate-200">
             <div className="bg-slate-50 p-3 border-b border-slate-100 rounded-t">
               <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Quick Tools</h4>
             </div>
             <div className="p-2 space-y-1">
-              <button onClick={() => setView(View.DESIGN_LAB)} className="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">Rating Calculator</button>
-              <button onClick={() => setView(View.OIL_LAB)} className="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">DGA Analysis</button>
-              <button onClick={() => setView(View.TESTING)} className="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">Testing Guide</button>
-              <button onClick={() => setView(View.RELIABILITY)} className="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors font-semibold text-secondary">Asset Health Index</button>
-              <button onClick={() => setView(View.QUIZ)} className="w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">Certification Quiz</button>
+              <Link to="/design-lab" className="block w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">Rating Calculator</Link>
+              <Link to="/oil-lab" className="block w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">DGA Analysis</Link>
+              <Link to="/testing" className="block w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">Testing Guide</Link>
+              <Link to="/reliability" className="block w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors font-semibold text-secondary">Asset Health Index</Link>
+              <Link to="/quiz" className="block w-full text-left px-3 py-2 text-sm text-slate-600 hover:text-secondary hover:bg-slate-50 rounded transition-colors">Certification Quiz</Link>
             </div>
           </div>
 
@@ -314,18 +305,19 @@ export const Layout: React.FC<{
           </div>
         </aside>
 
-        {/* Center Content */}
         <div className="flex-grow min-w-0">
            {children}
         </div>
 
-        {/* Right Sidebar (Ads/Social) */}
         <aside className="hidden 2xl:block w-[300px] shrink-0 space-y-6 no-print">
           <div className="bg-gradient-to-br from-blue-600 to-blue-800 text-white p-6 rounded-lg shadow-lg">
             <h4 className="font-bold text-lg mb-2">Weekly Newsletter</h4>
             <p className="text-xs text-blue-100 mb-4 leading-relaxed">Join 15,000+ engineers receiving the latest updates on transformer diagnostics and asset management.</p>
-            <input type="email" placeholder="work@email.com" className="w-full px-3 py-2 rounded text-sm text-slate-900 mb-2 border-0 focus:ring-2 ring-amber-400" />
-            <Button className="w-full bg-accent text-slate-900 hover:bg-amber-400" variant="primary">Subscribe Free</Button>
+            <form>
+              <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+              <input id="newsletter-email" type="email" placeholder="work@email.com" className="w-full px-3 py-2 rounded text-sm text-slate-900 mb-2 border-0 focus:ring-2 ring-amber-400" />
+              <Button type="submit" className="w-full bg-accent text-slate-900 hover:bg-amber-400" variant="primary">Subscribe Free</Button>
+            </form>
           </div>
           <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
              <h4 className="font-bold text-slate-800 text-sm mb-3">Trending Topics</h4>
@@ -340,7 +332,6 @@ export const Layout: React.FC<{
 
       </main>
 
-      {/* Footer */}
       <footer className="bg-slate-900 text-slate-400 py-16 border-t border-slate-800 text-sm relative overflow-hidden no-print">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-secondary via-accent to-secondary"></div>
         <div className="container mx-auto px-4 grid md:grid-cols-4 gap-10">
@@ -351,34 +342,34 @@ export const Layout: React.FC<{
             </div>
             <p className="leading-relaxed text-slate-500">A world-class engineering platform designed for power system professionals, commissioning agents, and asset managers.</p>
             <div className="flex gap-4 mt-4">
-               <a href="https://linkedin.com" target="_blank" className="p-2 bg-slate-800 rounded hover:bg-secondary hover:text-white cursor-pointer transition-colors"><Linkedin size={16}/></a>
-               <a href="https://twitter.com" target="_blank" className="p-2 bg-slate-800 rounded hover:bg-sky-500 hover:text-white cursor-pointer transition-colors"><Twitter size={16}/></a>
+               <a aria-label="LinkedIn" href="https://linkedin.com" target="_blank" className="p-2 bg-slate-800 rounded hover:bg-secondary hover:text-white cursor-pointer transition-colors"><Linkedin size={16}/></a>
+               <a aria-label="X" href="https://twitter.com" target="_blank" className="p-2 bg-slate-800 rounded hover:bg-sky-500 hover:text-white cursor-pointer transition-colors"><Twitter size={16}/></a>
             </div>
           </div>
           <div>
             <h5 className="text-white font-bold mb-4 uppercase tracking-wider text-xs">Calculators</h5>
             <ul className="space-y-2">
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.RELIABILITY)}>Asset Health Index</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.DESIGN_LAB)}>Design Lab</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.OIL_LAB)}>Oil Analysis</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.RELIABILITY)}>MTBF Calculator</li>
+              <li><Link to="/reliability" className="hover:text-white transition-colors">Asset Health Index</Link></li>
+              <li><Link to="/design-lab" className="hover:text-white transition-colors">Design Lab</Link></li>
+              <li><Link to="/oil-lab" className="hover:text-white transition-colors">Oil Analysis</Link></li>
+              <li><Link to="/reliability" className="hover:text-white transition-colors">MTBF Calculator</Link></li>
             </ul>
           </div>
           <div>
             <h5 className="text-white font-bold mb-4 uppercase tracking-wider text-xs">Knowledge Base</h5>
             <ul className="space-y-2">
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.STANDARDS)}>Standards Library</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.LEARNING)}>Learning Centre</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.TECH_HUB)}>Technology Hub</li>
+              <li><Link to="/standards" className="hover:text-white transition-colors">Standards Library</Link></li>
+              <li><Link to="/learning" className="hover:text-white transition-colors">Learning Centre</Link></li>
+              <li><Link to="/tech-hub" className="hover:text-white transition-colors">Technology Hub</Link></li>
             </ul>
           </div>
           <div>
             <h5 className="text-white font-bold mb-4 uppercase tracking-wider text-xs">Legal & Compliance</h5>
             <ul className="space-y-2">
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.LEGAL_PRIVACY)}>Privacy Policy</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.LEGAL_TERMS)}>Terms of Service</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.LEGAL_DISCLAIMER)}>Disclaimer</li>
-              <li className="cursor-pointer hover:text-white transition-colors" onClick={() => setView(View.LEGAL_COOKIES)}>Cookie Policy</li>
+              <li><Link to="/legal/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/legal/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
+              <li><Link to="/legal/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link></li>
+              <li><Link to="/legal/cookies" className="hover:text-white transition-colors">Cookie Policy</Link></li>
             </ul>
           </div>
         </div>
