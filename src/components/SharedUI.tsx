@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { LucideIcon, Share2, AlertCircle, CheckCircle, Info, Menu, X, Linkedin, Twitter, Facebook, ChevronRight, Send, ChevronDown, Shield } from 'lucide-react';
 import { NavItem } from '../types';
 import { Link, useLocation } from 'react-router-dom';
@@ -164,19 +165,27 @@ export const NavDropdown: React.FC<{
       >
         <Icon size={16} className={isActive ? 'text-accent' : 'opacity-70'} />
         {label}
-        <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+          <ChevronDown size={14} />
+        </motion.div>
       </button>
 
       {/* Dropdown Menu */}
-      <div 
-        className={`absolute top-full left-0 w-64 pt-2 transition-all duration-200 origin-top-left z-50 ${
-          isOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible'
-        }`}
-      >
-        <div className="bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden py-2">
-          {children}
-        </div>
-      </div>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.2, type: "spring", stiffness: 300, damping: 20 }}
+            className="absolute top-full left-0 w-64 pt-2 origin-top-left z-50"
+          >
+            <div className="bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden py-2">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -215,7 +224,7 @@ export const Layout: React.FC<{
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
-      <header className="bg-primary text-white sticky top-0 z-50 shadow-lg border-b border-slate-800 no-print">
+      <header className="bg-primary/80 backdrop-blur-md text-white sticky top-0 z-50 shadow-lg border-b border-white/10 no-print">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 cursor-pointer select-none">
             <div className="w-10 h-10 bg-gradient-to-br from-accent to-amber-600 rounded flex items-center justify-center font-bold text-primary shadow-lg">⚡</div>
@@ -260,23 +269,31 @@ export const Layout: React.FC<{
         </div>
       </header>
 
-      {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-16 z-40 bg-slate-900/95 backdrop-blur-sm border-b border-slate-800 overflow-y-auto no-print">
-          <div className="p-4 space-y-6">
-            <div className="space-y-2">
-               <h4 className="text-xs uppercase font-bold text-slate-500 tracking-wider mb-2">Tools</h4>
-               <Link to="/design-lab" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Design Lab</Link>
-               <Link to="/oil-lab" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Oil Diagnostics</Link>
-               <Link to="/reliability" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Asset Health Index</Link>
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="lg:hidden fixed inset-x-0 top-16 z-40 bg-slate-900/95 backdrop-blur-md border-b border-white/10 overflow-hidden no-print"
+          >
+            <div className="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-4rem)]">
+              <div className="space-y-2">
+                 <h4 className="text-xs uppercase font-bold text-slate-500 tracking-wider mb-2">Tools</h4>
+                 <Link to="/design-lab" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Design Lab</Link>
+                 <Link to="/oil-lab" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Oil Diagnostics</Link>
+                 <Link to="/reliability" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Asset Health Index</Link>
+              </div>
+              <div className="space-y-2">
+                 <h4 className="text-xs uppercase font-bold text-slate-500 tracking-wider mb-2">Learn</h4>
+                 <Link to="/standards" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Standards</Link>
+                 <Link to="/quiz" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Quiz</Link>
+              </div>
             </div>
-            <div className="space-y-2">
-               <h4 className="text-xs uppercase font-bold text-slate-500 tracking-wider mb-2">Learn</h4>
-               <Link to="/standards" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Standards</Link>
-               <Link to="/quiz" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-3 rounded text-slate-300 hover:bg-slate-800">Quiz</Link>
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <main className="flex-grow container mx-auto px-4 py-8 flex flex-col xl:flex-row gap-8">
         
