@@ -1,50 +1,91 @@
-import React, { useState } from 'react';
-import { SectionHeader, Card, Button, AdUnit, SocialShare, Alert, StructuredData } from '../components/SharedUI';
-import { Activity, BookOpen, Zap, Award, Cpu, Database, Globe, FileCheck, ShieldCheck, Printer, ChevronRight, Lock, Scale, AlertTriangle, ChevronDown, Layers, Thermometer, Settings, Check } from 'lucide-react';
-import { View } from '../types';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { AlertTriangle, FileText, Lock, Scale } from 'lucide-react';
+import { Card, GovernanceBadge, SectionHeader } from '../components/SharedUI';
 
-export const LegalPage = ({ type }: { type: 'Privacy' | 'Terms' | 'Disclaimer' | 'Cookies' }) => {
-  const content = {
-    Privacy: {
-      title: "Privacy Policy",
-      text: "We respect your privacy. This platform does not collect personal identifiable information (PII) stored on our servers. All engineering calculations are performed client-side in your browser. We use cookies solely for analytical purposes to improve user experience."
-    },
-    Terms: {
-      title: "Terms & Conditions",
-      text: "By using this Engineering Platform, you agree that the tools provided are for estimation and educational purposes only. While we adhere to IEC/IEEE standards, results must be verified by certified professional engineers before implementation on live high-voltage assets."
-    },
-    Disclaimer: {
-      title: "Engineering Disclaimer",
-      text: "The calculations, diagnostics, and recommendations provided by this software are based on general international standards (IEC 60076, IEEE C57, etc.). They do not replace official manufacturer manuals, site-specific protocols, or the judgement of a qualified Professional Engineer (PE). The developers assume no liability for equipment failure or safety incidents resulting from the use of this tool."
-    },
-    Cookies: {
-      title: "Cookie Policy",
-      text: "We use essential cookies to maintain your session state (e.g., keeping your calculation inputs active while you switch tabs). We may use third-party cookies (Google AdSense, Analytics) to serve relevant advertisements and analyze traffic patterns."
-    }
-  };
+type LegalType = 'Privacy' | 'Terms' | 'Disclaimer' | 'Cookies';
 
-  const data = content[type];
+const legalContent: Record<LegalType, { title: string; summary: string; bullets: string[]; reviewedOn: string }> = {
+  Privacy: {
+    title: 'Privacy Policy',
+    summary:
+      'Engineering calculations run in-browser. Platform-level telemetry is limited to operational analytics and does not include user-entered technical datasets unless explicitly submitted.',
+    bullets: [
+      'No personal engineering datasets are sold or shared for advertising purposes.',
+      'Session and preference data may be stored locally to preserve workflow state.',
+      'Users are responsible for removing sensitive identifiers before exporting reports.',
+    ],
+    reviewedOn: '2026-04-12',
+  },
+  Terms: {
+    title: 'Terms of Use',
+    summary:
+      'The platform provides engineering screening tools and educational summaries. It is not a replacement for project-specific design verification, utility procedures, or professional sign-off.',
+    bullets: [
+      'Users must validate outputs against official standards, OEM data, and site conditions.',
+      'No warranty is made that calculations alone are sufficient for energization or risk acceptance.',
+      'Use of this platform does not create an engineering-services contract.',
+    ],
+    reviewedOn: '2026-04-12',
+  },
+  Disclaimer: {
+    title: 'Engineering Disclaimer',
+    summary:
+      'Outputs include assumptions and validity ranges, but real assets may exhibit conditions outside modeled bounds. Final decisions require qualified engineering judgment and applicable legal compliance.',
+    bullets: [
+      'Do not use this tool as the sole basis for safety-critical operational actions.',
+      'High-consequence actions require independent review and documented authorization.',
+      'Standards references are provided as metadata summaries only and do not reproduce full normative text.',
+    ],
+    reviewedOn: '2026-04-12',
+  },
+  Cookies: {
+    title: 'Cookie and Local Storage Policy',
+    summary:
+      'The application uses essential browser storage for workflow continuity and optional analytics controls for product quality monitoring.',
+    bullets: [
+      'Essential storage preserves form state and user interface preferences.',
+      'Analytics events are aggregated for product performance and reliability improvements.',
+      'You may clear browser storage at any time to remove local session artifacts.',
+    ],
+    reviewedOn: '2026-04-12',
+  },
+};
+
+const legalIcon: Record<LegalType, React.ReactNode> = {
+  Privacy: <Lock size={18} />,
+  Terms: <Scale size={18} />,
+  Disclaimer: <AlertTriangle size={18} />,
+  Cookies: <FileText size={18} />,
+};
+
+export const LegalPage = ({ type }: { type: LegalType }) => {
+  const content = legalContent[type];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <SectionHeader title={data.title} breadcrumbs={['Home', 'Legal']} />
-      <div className="bg-white p-8 rounded-lg shadow-sm border border-slate-200 prose prose-slate max-w-none">
-        <p className="lead">{data.text}</p>
-        
-        <h4 className="font-bold text-slate-900 mt-6 mb-2">Compliance Statement</h4>
-        <p className="text-sm text-slate-600">
-          This platform adheres to GDPR and CCPA regulations regarding user data transparency. 
-          Content is generated in accordance with Google AdSense Publisher Policies, ensuring high-value engineering information without prohibited content.
-        </p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <SectionHeader
+        title={content.title}
+        subtitle="Policy summary for responsible and compliant platform usage."
+        breadcrumbs={['Legal']}
+        badge={<GovernanceBadge status="verified" />}
+      />
 
-        <div className="mt-8 p-4 bg-slate-50 rounded border border-slate-100 text-xs text-slate-500 flex items-center gap-3">
-           {type === 'Privacy' && <Lock size={16} />}
-           {type === 'Disclaimer' && <AlertTriangle size={16} />}
-           {type === 'Terms' && <Scale size={16} />}
-           <span>Last Updated: {new Date().toLocaleDateString()}</span>
-        </div>
-      </div>
+      <Card title="Policy summary" action={legalIcon[type]}>
+        <p className="text-sm text-slate-700">{content.summary}</p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-slate-700">
+          {content.bullets.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card title="Intended-use boundary">
+        <p className="text-sm text-slate-700">
+          This platform is intended for preliminary engineering analysis, training, and workflow planning. It is not a
+          substitute for utility-approved procedures, certified test reports, or professional engineering approval.
+        </p>
+        <p className="mt-3 text-xs text-slate-500">Last legal review date: {content.reviewedOn} (absolute date).</p>
+      </Card>
     </div>
   );
 };

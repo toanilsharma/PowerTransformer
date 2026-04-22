@@ -1,0 +1,36 @@
+[
+  {
+    "id": "DGA-ARC-001",
+    "input": {
+      "h2": 120,
+      "ch4": 30,
+      "c2h6": 8,
+      "c2h4": 22,
+      "c2h2": 45,
+      "co": 350,
+      "co2": 3800
+    },
+    "expected": {
+      "status": "Alarm",
+      "rogersDiagnosis": "High Energy Discharge (Arcing)"
+    },
+    "references": ["IEC-60599-2022-5", "IEEE-C57.104-2019-6"]
+  },
+  {
+    "id": "DGA-NORM-001",
+    "input": {
+      "h2": 30,
+      "ch4": 15,
+      "c2h6": 12,
+      "c2h4": 10,
+      "c2h2": 0,
+      "co": 220,
+      "co2": 2600
+    },
+    "expected": {
+      "status": "Normal",
+      "rogersDiagnosis": "Normal / Inconclusive"
+    },
+    "references": ["IEC-60599-2022-5"]
+  }
+]

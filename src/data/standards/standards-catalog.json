@@ -1,0 +1,246 @@
+[
+  {
+    "id": "IEC-60076-1-2021-5.2",
+    "organization": "IEC",
+    "standard": "60076",
+    "part": "1",
+    "edition": "2021",
+    "clause": "5.2",
+    "title": "Rated power, voltage, current and frequency",
+    "applicability": "Transformer rating calculations",
+    "units": ["kVA", "V", "A"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-15",
+      "reviewer": "Engineering QA Board"
+    },
+    "notes": "Used for current and base impedance relationships"
+  },
+  {
+    "id": "IEC-60076-1-2021-11",
+    "organization": "IEC",
+    "standard": "60076",
+    "part": "1",
+    "edition": "2021",
+    "clause": "11",
+    "title": "Load losses and no-load losses",
+    "applicability": "Efficiency estimation",
+    "units": ["kW", "%"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-15",
+      "reviewer": "Engineering QA Board"
+    }
+  },
+  {
+    "id": "IEEE-C57.91-2011-7.2",
+    "organization": "IEEE",
+    "standard": "C57.91",
+    "edition": "2011",
+    "clause": "7.2",
+    "title": "Aging acceleration factor equation",
+    "applicability": "Thermal aging and life consumption",
+    "units": ["°C", "per-unit"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-20",
+      "reviewer": "Asset Diagnostics Team"
+    }
+  },
+  {
+    "id": "IEC-60076-5-2006-4",
+    "organization": "IEC",
+    "standard": "60076",
+    "part": "5",
+    "edition": "2006",
+    "clause": "4",
+    "title": "Ability to withstand short circuit",
+    "applicability": "Fault current and electromechanical stress",
+    "units": ["A", "kA"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-15",
+      "reviewer": "Transformer Design Team"
+    }
+  },
+  {
+    "id": "IEC-60599-2022-5",
+    "organization": "IEC",
+    "standard": "60599",
+    "edition": "2022",
+    "clause": "5",
+    "title": "Interpretation of dissolved and free gases",
+    "applicability": "DGA ratio interpretation",
+    "units": ["ppm", "ratio"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-18",
+      "reviewer": "Diagnostic Chemistry Lead"
+    }
+  },
+  {
+    "id": "IEEE-C57.104-2019-6",
+    "organization": "IEEE",
+    "standard": "C57.104",
+    "edition": "2019",
+    "clause": "6",
+    "title": "Total dissolved combustible gas condition limits",
+    "applicability": "DGA condition severity",
+    "units": ["ppm"],
+    "sourceStatus": "informative",
+    "confidence": "review-pending",
+    "review": {
+      "reviewedOn": "2026-03-18",
+      "reviewer": "Diagnostic Chemistry Lead"
+    }
+  },
+  {
+    "id": "IEC-60422-2013-8",
+    "organization": "IEC",
+    "standard": "60422",
+    "edition": "2013",
+    "clause": "8",
+    "title": "Supervision and maintenance guide for insulating oils",
+    "applicability": "Oil quality scoring",
+    "units": ["kV", "ppm", "mgKOH/g"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-12",
+      "reviewer": "Insulating Fluids Committee"
+    }
+  },
+  {
+    "id": "IEC-60156-2018-5",
+    "organization": "IEC",
+    "standard": "60156",
+    "edition": "2018",
+    "clause": "5",
+    "title": "Breakdown voltage test of insulating liquids",
+    "applicability": "BDV limits",
+    "units": ["kV"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-12",
+      "reviewer": "Insulating Fluids Committee"
+    }
+  },
+  {
+    "id": "IEC-60814-1997-7",
+    "organization": "IEC",
+    "standard": "60814",
+    "edition": "1997",
+    "clause": "7",
+    "title": "Water content in insulating liquids",
+    "applicability": "Moisture thresholds",
+    "units": ["ppm"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-12",
+      "reviewer": "Insulating Fluids Committee"
+    }
+  },
+  {
+    "id": "IEC-62021-1-2019-6",
+    "organization": "IEC",
+    "standard": "62021-1",
+    "edition": "2019",
+    "clause": "6",
+    "title": "Determination of acidity",
+    "applicability": "Acidity classification",
+    "units": ["mgKOH/g"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-12",
+      "reviewer": "Insulating Fluids Committee"
+    }
+  },
+  {
+    "id": "ASTM-D971-20-1",
+    "organization": "ASTM",
+    "standard": "D971",
+    "edition": "2020",
+    "clause": "1",
+    "title": "Interfacial tension of oil against water",
+    "applicability": "IFT trend interpretation",
+    "units": ["mN/m"],
+    "sourceStatus": "informative",
+    "confidence": "review-pending",
+    "review": {
+      "reviewedOn": "2026-03-12",
+      "reviewer": "Insulating Fluids Committee"
+    }
+  },
+  {
+    "id": "IEC-61619-2022-4",
+    "organization": "IEC",
+    "standard": "61619",
+    "edition": "2022",
+    "clause": "4",
+    "title": "Determination of PCBs in insulating liquids",
+    "applicability": "PCB compliance",
+    "units": ["mg/kg"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-12",
+      "reviewer": "Environmental Compliance Office"
+    }
+  },
+  {
+    "id": "CIGRE-TB-761-2019-4",
+    "organization": "CIGRE",
+    "standard": "TB 761",
+    "edition": "2019",
+    "clause": "4",
+    "title": "Transformer condition assessment concepts",
+    "applicability": "Health index weighting",
+    "units": ["index"],
+    "sourceStatus": "informative",
+    "confidence": "review-pending",
+    "review": {
+      "reviewedOn": "2026-03-22",
+      "reviewer": "Reliability Team"
+    }
+  },
+  {
+    "id": "IEC-60812-2018-6",
+    "organization": "IEC",
+    "standard": "60812",
+    "edition": "2018",
+    "clause": "6",
+    "title": "FMEA process and risk ranking",
+    "applicability": "Risk matrix methodology",
+    "units": ["rank"],
+    "sourceStatus": "informative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-22",
+      "reviewer": "Reliability Team"
+    }
+  },
+  {
+    "id": "ISO-17025-2017-7",
+    "organization": "ISO",
+    "standard": "17025",
+    "edition": "2017",
+    "clause": "7",
+    "title": "Technical requirements for testing labs",
+    "applicability": "Laboratory quality and uncertainty",
+    "units": ["N/A"],
+    "sourceStatus": "normative",
+    "confidence": "verified",
+    "review": {
+      "reviewedOn": "2026-03-25",
+      "reviewer": "QA Governance"
+    }
+  }
+]

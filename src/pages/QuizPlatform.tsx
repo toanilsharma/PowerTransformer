@@ -1,65 +1,136 @@
-import React, { useState } from 'react';
-import { SectionHeader, Card, Button, AdUnit, SocialShare, Alert, StructuredData } from '../components/SharedUI';
-import { Activity, BookOpen, Zap, Award, Cpu, Database, Globe, FileCheck, ShieldCheck, Printer, ChevronRight, Lock, Scale, AlertTriangle, ChevronDown, Layers, Thermometer, Settings, Check } from 'lucide-react';
-import { View } from '../types';
-import { Link } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
+import { Alert, Button, Card, GovernanceBadge, SectionHeader } from '../components/SharedUI';
 
-export const QuizPlatform = () => {
-   const [score, setScore] = useState(0);
-   const [finished, setFinished] = useState(false);
-   const questions = [
-      { q: "What is the primary gas generated during arcing in oil?", a: "Acetylene (C2H2)", opts: ["Hydrogen", "Methane", "Acetylene", "Ethane"] },
-      { q: "Which vector group is most common for distribution transformers?", a: "Dyn11", opts: ["YNd1", "Dyn11", "Yy0", "Zd0"] },
-      { q: "What is the maximum top oil temperature rise for standard IEC transformers?", a: "60 K", opts: ["50 K", "55 K", "60 K", "65 K"] },
-      { q: "Which test detects mechanical deformation of windings?", a: "SFRA", opts: ["Insulation Resistance", "SFRA", "Tan Delta", "TTR"] },
-      { q: "According to IEC 60422, what is the min BDV for >170kV equipment?", a: ">50 kV", opts: [">30 kV", ">40 kV", ">50 kV", ">70 kV"] },
-   ];
-
-   const check = (ans: string, correct: string) => {
-      if (ans === correct) setScore(s => s + 1);
-   };
-
-   return (
-      <div className="max-w-3xl mx-auto space-y-6">
-         <SectionHeader title="Engineering Certification Quiz" subtitle="Test your knowledge against international standards." breadcrumbs={['Home', 'Quiz']} />
-         
-         {!finished ? (
-            <div className="space-y-8">
-               {questions.map((q, i) => (
-                  <Card key={i} title={`Question ${i+1}`}>
-                     <h4 className="font-medium text-lg mb-4 text-slate-800">{q.q}</h4>
-                     <div className="grid md:grid-cols-2 gap-3">
-                        {q.opts.map(opt => (
-                           <button key={opt} onClick={() => check(opt, q.a)} className="p-3 text-left border rounded hover:bg-slate-50 focus:bg-blue-50 focus:border-blue-500 focus:ring-1 ring-blue-500 transition-all text-slate-700 text-sm">
-                              {opt}
-                           </button>
-                        ))}
-                     </div>
-                  </Card>
-               ))}
-               <Button onClick={() => setFinished(true)} className="w-full py-3">Submit Assessment</Button>
-            </div>
-         ) : (
-            <Card title="Assessment Results">
-               <div className="text-center py-8">
-                  <div className="text-6xl font-bold text-accent mb-4">{Math.round((score / questions.length) * 100)}%</div>
-                  <p className="text-slate-600 mb-6">You scored {score} out of {questions.length}.</p>
-                  {score >= questions.length - 1 ? (
-                     <Alert type="success" message="Excellent! You have demonstrated mastery of the basics. You are ready for advanced diagnostics." />
-                  ) : (
-                     <Alert type="warning" message="Review the Learning Centre materials and try again." />
-                  )}
-                  <div className="flex gap-4 justify-center mt-8">
-                     <Button onClick={() => window.print()} variant="outline"><Printer size={16} className="mr-2"/> Print Certificate</Button>
-                     <Button onClick={() => { setFinished(false); setScore(0); }}>Try Again</Button>
-                  </div>
-                  <div className="mt-8 pt-6 border-t border-slate-100">
-                     <SocialShare title={`I scored ${Math.round((score / questions.length) * 100)}% on the Transformer Engineering Quiz!`} />
-                  </div>
-               </div>
-            </Card>
-         )}
-      </div>
-   );
+interface Question {
+  id: string;
+  prompt: string;
+  options: string[];
+  answer: string;
+  reference: string;
 }
 
+const questions: Question[] = [
+  {
+    id: 'q1',
+    prompt: 'Which gas is most strongly associated with high-energy arcing in transformer oil interpretation?',
+    options: ['Hydrogen (H2)', 'Acetylene (C2H2)', 'Methane (CH4)', 'Carbon monoxide (CO)'],
+    answer: 'Acetylene (C2H2)',
+    reference: 'IEC 60599',
+  },
+  {
+    id: 'q2',
+    prompt: 'For the simplified efficiency model used in this platform, how are load losses scaled?',
+    options: ['Linearly with load factor', 'Proportional to load factor squared', 'Independent of load', 'Exponential with temperature'],
+    answer: 'Proportional to load factor squared',
+    reference: 'IEC 60076-1',
+  },
+  {
+    id: 'q3',
+    prompt: 'Which standard is used here as the base reference for aging acceleration factor (FAA)?',
+    options: ['IEC 60422', 'IEEE C57.91', 'ASTM D3612', 'IEC 60156'],
+    answer: 'IEEE C57.91',
+    reference: 'IEEE C57.91',
+  },
+  {
+    id: 'q4',
+    prompt: 'What is the screening threshold for ratio-error pass/fail in the commissioning gate module?',
+    options: ['±0.2%', '±0.5%', '±1.0%', '±2.0%'],
+    answer: '±0.5%',
+    reference: 'Testing workflow baseline',
+  },
+];
+
+export const QuizPlatform = () => {
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const score = useMemo(
+    () => questions.filter((question) => answers[question.id] === question.answer).length,
+    [answers]
+  );
+
+  const percentage = Math.round((score / questions.length) * 100);
+
+  const selectAnswer = (questionId: string, choice: string) => {
+    if (submitted) return;
+    setAnswers((prev) => ({ ...prev, [questionId]: choice }));
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <SectionHeader
+        title="Standards Fundamentals Quiz"
+        subtitle="Knowledge check for core topics in design, diagnostics and testing workflows."
+        breadcrumbs={['Standards & Learning', 'Quiz']}
+        badge={<GovernanceBadge status="informational" />}
+      />
+
+      {!submitted && (
+        <div className="space-y-5">
+          {questions.map((question, index) => (
+            <Card key={question.id} title={`Question ${index + 1}`}>
+              <p className="mb-4 text-sm font-medium text-slate-800">{question.prompt}</p>
+              <div className="grid gap-2 md:grid-cols-2">
+                {question.options.map((option) => {
+                  const isSelected = answers[question.id] === option;
+                  return (
+                    <button
+                      key={option}
+                      onClick={() => selectAnswer(question.id, option)}
+                      className={`rounded border px-3 py-2 text-left text-sm transition ${
+                        isSelected
+                          ? 'border-secondary bg-blue-50 text-secondary'
+                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-xs text-slate-500">Reference topic: {question.reference}</p>
+            </Card>
+          ))}
+
+          <Button
+            className="w-full"
+            onClick={() => setSubmitted(true)}
+            disabled={Object.keys(answers).length !== questions.length}
+          >
+            Submit answers
+          </Button>
+        </div>
+      )}
+
+      {submitted && (
+        <Card title="Assessment result">
+          <div className="space-y-4 text-center">
+            <p className="text-5xl font-bold text-slate-900">{percentage}%</p>
+            <p className="text-sm text-slate-600">
+              You answered {score} out of {questions.length} correctly.
+            </p>
+            {percentage >= 75 ? (
+              <Alert type="success" message="Strong baseline understanding. Continue with advanced workflow training." />
+            ) : (
+              <Alert
+                type="warning"
+                message="Review the standards and learning sections, then retake to confirm understanding."
+              />
+            )}
+            <div className="flex justify-center gap-3">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setAnswers({});
+                  setSubmitted(false);
+                }}
+              >
+                Retake
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+};

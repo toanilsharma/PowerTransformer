@@ -23,6 +23,53 @@ export interface NavItem {
   icon: React.FC<any>;
 }
 
+export type ReviewStatus = 'verified' | 'review-pending' | 'informational';
+export type MessageSeverity = 'info' | 'warning' | 'error';
+export type UnitSystem = 'SI' | 'IEEE';
+
+export interface StandardReference {
+  id: string;
+  organization: 'IEC' | 'IEEE' | 'ASTM' | 'CIGRE' | 'ISO' | 'OTHER';
+  standard: string;
+  part?: string;
+  edition: string;
+  clause: string;
+  title: string;
+  applicability: string;
+  units?: string[];
+  sourceStatus: 'normative' | 'informative' | 'derived';
+  confidence: ReviewStatus;
+  review: {
+    reviewedOn: string;
+    reviewer: string;
+  };
+  notes?: string;
+}
+
+export interface CalculationMessage {
+  severity: MessageSeverity;
+  code: string;
+  message: string;
+  field?: string;
+  referenceIds?: string[];
+}
+
+export interface CalculationMetadata {
+  assumptions: string[];
+  validityRanges: string[];
+  warnings: CalculationMessage[];
+  references: StandardReference[];
+  equation?: string;
+  unitSystem: UnitSystem;
+}
+
+export interface EngineResult<T> {
+  ok: boolean;
+  data?: T;
+  issues: CalculationMessage[];
+  metadata: CalculationMetadata;
+}
+
 export interface DGAInput {
   h2: number;
   ch4: number;
@@ -41,12 +88,26 @@ export interface DGAResult {
   recommendation: string;
 }
 
+export interface DGAAnalysisDetailed extends DGAResult {
+  ratios: {
+    ch4H2: number;
+    c2h2C2h4: number;
+    c2h4C2h6: number;
+  };
+}
+
 export interface EfficiencyInput {
   kva: number;
-  loadFactor: number; // 0-1
-  pf: number; // Power Factor
-  noLoadLoss: number; // kW
-  loadLoss: number; // kW at rated load
+  loadFactor: number;
+  pf: number;
+  noLoadLoss: number;
+  loadLoss: number;
+}
+
+export interface EfficiencyResult {
+  efficiency: number;
+  totalLosses: number;
+  pOut: number;
 }
 
 export interface ThermalInput {
@@ -55,32 +116,51 @@ export interface ThermalInput {
   ambientTemp: number;
 }
 
+export interface ThermalAgingResult {
+  hotSpotTemp: number;
+  agingFactor: number;
+  lifeLossCategory: 'Normal' | 'Moderate' | 'Accelerated' | 'Critical';
+}
+
 export interface OilQualityInput {
-  bdv: number; // kV
-  moisture: number; // ppm
-  acidity: number; // mgKOH/g
-  ift: number; // mN/m
-  ddf: number; // Tan Delta (at 90C)
-  resistivity: number; // Gohm-m (at 90C)
-  flashPoint: number; // Celsius
-  viscosity: number; // cSt (at 40C)
-  color: number; // ASTM D1500 (0.5 - 8.0)
-  pcb: number; // mg/kg (ppm)
+  bdv: number;
+  moisture: number;
+  acidity: number;
+  ift: number;
+  ddf: number;
+  resistivity: number;
+  flashPoint: number;
+  viscosity: number;
+  color: number;
+  pcb: number;
+}
+
+export interface OilQualityResult {
+  score: number;
+  condition: 'Good' | 'Marginal / Fair' | 'Poor / Critical' | 'HAZARDOUS / CRITICAL';
+  action: string;
 }
 
 export interface ShortCircuitInput {
   kva: number;
-  voltageHV: number; // Volts
-  impedance: number; // %Z
+  voltageHV: number;
+  impedance: number;
+}
+
+export interface ShortCircuitResult {
+  iRated: number;
+  iSc: number;
+  iPeak: number;
+  forceMultiplier: number;
 }
 
 export interface FuranInput {
-  furan: number; // 2-FAL ppm
+  furan: number;
 }
 
 export interface MoistureEquilibriumInput {
-  moistureInOil: number; // ppm
-  temperature: number; // Celsius
+  moistureInOil: number;
+  temperature: number;
 }
 
 export interface HistoryData {
@@ -97,14 +177,26 @@ export interface HealthParameter {
   id: string;
   name: string;
   weight: number;
-  score: number; // 4 (Best) to 0 (Worst)
+  score: number;
   description: string;
 }
 
 export interface HealthResult {
-  score: number; // 0-100
+  score: number;
   condition: string;
   expectedLife: string;
   action: string;
-  failureProb: number; // %
+  failureProb: number;
+}
+
+export interface TransformerRatingInput {
+  kva: number;
+  voltageHV: number;
+  voltageLV: number;
+}
+
+export interface TransformerRatingResult {
+  currentHV: number;
+  currentLV: number;
+  impedanceOhmsHV: number;
 }
