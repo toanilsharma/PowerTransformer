@@ -3,20 +3,60 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
   body {
     font-family: 'Inter', sans-serif;
+    @apply bg-slate-50 text-slate-900 antialiased;
   }
-  .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-blue-200 ring-offset-2;
+  }
+}
+
+@layer components {
+  .input-label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600;
+  }
+
+  .input-field {
+    @apply w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-secondary focus:ring-2 focus:ring-blue-100;
   }
 }
 
 @media print {
-  body { background: white; color: black; }
-  header, footer, aside, .no-print, button { display: none !important; }
-  main { width: 100% !important; margin: 0 !important; padding: 0 !important; display: block !important; }
-  .container { max-width: 100% !important; padding: 0 !important; }
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  .card, .border { border: 1px solid #ddd !important; box-shadow: none !important; }
-  .page-break { page-break-before: always; }
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  header,
+  footer,
+  aside,
+  .no-print,
+  button {
+    display: none !important;
+  }
+
+  main {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
 }

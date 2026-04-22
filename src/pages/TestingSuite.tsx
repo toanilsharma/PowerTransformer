@@ -1,138 +1,184 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, 
-  Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ScatterChart, Scatter, ZAxis, ReferenceArea,
-  Legend, PieChart, Pie, Cell, AreaChart, Area
-} from 'recharts';
-import { 
-  SectionHeader, Card, Button, Alert, SocialShare, AdUnit, Tabs, StructuredData 
-} from '../components/SharedUI';
-import { 
-  calculateTransformerParams, analyzeDGA, reliabilityMetrics, calculateEfficiency, calculateAgingFactor, 
-  assessOilQuality, calculateShortCircuit, calculateDP, calculateSystemReliability, calculateMoistureEquilibrium,
-  calculateDuvalCoordinates, normalizeOilData, generateMockHistory, calculateHealthIndex, generateFailureCurve
-} from '../services/engineeringLogic';
-import { DGAInput, DGAResult, EfficiencyInput, ThermalInput, OilQualityInput, ShortCircuitInput, FuranInput, MoistureEquilibriumInput, HealthParameter } from '../types';
-import { Calculator, Activity, FileText, Zap, Thermometer, ClipboardCheck, AlertTriangle, Settings, Info, ChevronRight, Printer, Shield, CheckCircle, Unlock, FlaskConical, Microscope, Droplet, Waves, Flame, Scale, Biohazard, HeartPulse, TrendingDown, Clock } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Alert, Button, Card, GovernanceBadge, SectionHeader, Tabs } from '../components/SharedUI';
+import { InputField } from '../components/forms/InputField';
+
+interface CommissioningInput {
+  insulationResistance: number;
+  ratioError: number;
+  oilBdv: number;
+}
+
+const testMethods = [
+  {
+    name: 'Insulation Resistance (IR)',
+    standard: 'IEEE C57.12.90 / IEC 60076-1',
+    purpose: 'Checks insulation dryness and contamination pathways.',
+    output: 'MΩ or GΩ',
+  },
+  {
+    name: 'Turns Ratio (TTR)',
+    standard: 'IEC 60076-1',
+    purpose: 'Confirms ratio and tap-position correctness.',
+    output: '% error',
+  },
+  {
+    name: 'Winding Resistance',
+    standard: 'IEC 60076-1',
+    purpose: 'Detects loose joints, damaged conductors and tap changer issues.',
+    output: 'mΩ',
+  },
+  {
+    name: 'SFRA',
+    standard: 'IEC 60076-18',
+    purpose: 'Screens for transport or fault-induced mechanical displacement.',
+    output: 'dB vs Hz trace',
+  },
+  {
+    name: 'Power Factor / Tan Delta',
+    standard: 'IEEE C57.152',
+    purpose: 'Assesses insulation dielectric loss and moisture impact.',
+    output: '% PF',
+  },
+];
+
+const evaluateCommissioning = (input: CommissioningInput) => {
+  const issues: string[] = [];
+
+  if (input.insulationResistance < 1000) {
+    issues.push('Insulation resistance is below 1000 MΩ screening limit.');
+  }
+
+  if (Math.abs(input.ratioError) > 0.5) {
+    issues.push('Ratio error exceeds ±0.5% acceptance threshold.');
+  }
+
+  if (input.oilBdv < 50) {
+    issues.push('Oil BDV is below 50 kV screening limit.');
+  }
+
+  return {
+    passed: issues.length === 0,
+    issues,
+  };
+};
 
 export const TestingSuite = () => {
-  const [activeTab, setActiveTab] = useState('Test Methods');
-  const [simInput, setSimInput] = useState({ ir: 2000, ratio: 0.1, bdv: 60 });
-  const [simStatus, setSimStatus] = useState<'pending' | 'approved' | 'rejected'>('pending');
+  const [tab, setTab] = useState('Methods');
+  const [input, setInput] = useState<CommissioningInput>({
+    insulationResistance: 2000,
+    ratioError: 0.1,
+    oilBdv: 60,
+  });
+  const [submitted, setSubmitted] = useState(false);
 
-  const checkCommissioning = () => {
-    if (simInput.ir > 1000 && simInput.ratio < 0.5 && simInput.bdv > 50) {
-      setSimStatus('approved');
-    } else {
-      setSimStatus('rejected');
-    }
-  };
-
-  const tests = [
-    { title: "Insulation Resistance (IR)", code: "IEEE C57.12.90", desc: "Measures resistance between windings and ground (Megger). Checks for moisture/contamination.", unit: "GΩ (Gigohms)" },
-    { title: "Winding Resistance", code: "IEC 60076-1", desc: "DC resistance measurement to detect loose connections or broken strands.", unit: "mΩ (Milliohms)" },
-    { title: "Turns Ratio (TTR)", code: "IEC 60076-1", desc: "Verifies voltage ratio and vector group. Detects shorted turns.", unit: "Ratio Error %" },
-    { title: "Sweep Frequency (SFRA)", code: "IEC 60076-18", desc: "Detects mechanical deformation, core movement, or winding collapse.", unit: "dB vs Hz" },
-    { title: "Tan Delta / PF", code: "IEEE C57.152", desc: "Dielectric loss angle. Measure of insulation quality and moisture content.", unit: "% PF" },
-  ];
+  const result = useMemo(() => evaluateCommissioning(input), [input, submitted]);
 
   return (
-     <div className="space-y-6">
-        <SectionHeader title="Testing & Commissioning Suite" subtitle="Procedures and standard values for acceptance testing." breadcrumbs={['Tools', 'Commissioning']} />
-        <Tabs tabs={['Test Methods', 'Virtual Commissioning Simulator']} activeTab={activeTab} onChange={setActiveTab} />
+    <div className="space-y-6">
+      <SectionHeader
+        title="Testing & Commissioning Workflow"
+        subtitle="Method guidance and deterministic pre-energization checks aligned with international practice."
+        breadcrumbs={['Testing & Commissioning']}
+        badge={<GovernanceBadge status="verified" />}
+      />
 
-        {activeTab === 'Test Methods' && (
-          <>
-            <div className="grid md:grid-cols-2 gap-6">
-              {tests.map((t, i) => (
-                  <div key={i} className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="flex justify-between items-start mb-3">
-                        <h3 className="font-bold text-slate-800">{t.title}</h3>
-                        <span className="text-[10px] font-mono bg-slate-100 px-2 py-1 rounded text-slate-500">{t.code}</span>
-                    </div>
-                    <p className="text-sm text-slate-600 mb-4">{t.desc}</p>
-                    <div className="flex items-center gap-2 text-xs font-bold text-secondary uppercase tracking-wider">
-                        <Activity size={14} />
-                        Output: {t.unit}
-                    </div>
-                  </div>
-              ))}
-            </div>
-            <Card title="Diagnostic Acceptance Criteria (NETA / IEC)">
-              <div className="overflow-hidden rounded border border-slate-200">
-                <table className="min-w-full text-sm text-left">
-                  <thead className="bg-slate-100 font-bold text-xs uppercase">
-                    <tr><th className="p-3">Test</th><th className="p-3">Limit (New)</th><th className="p-3">Limit (Service)</th><th className="p-3">Fail Cause</th></tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
-                    <tr><td className="p-3 font-bold">Turns Ratio (TTR)</td><td>± 0.5%</td><td>± 0.5%</td><td>Shorted turns, tap changer fault</td></tr>
-                    <tr><td className="p-3 font-bold">Winding Res (DC)</td><td>&lt; 2% deviation</td><td>&lt; 5% deviation</td><td>Loose connection, broken strand</td></tr>
-                    <tr><td className="p-3 font-bold">Power Factor (PF)</td><td>&lt; 0.5% (20°C)</td><td>&lt; 1.0% (20°C)</td><td>Wet insulation, carbon, sludge</td></tr>
-                    <tr><td className="p-3 font-bold">Insulation Res (IR)</td><td>&gt; 10 GΩ</td><td>&gt; 1 GΩ / kV</td><td>Moisture, conductive path</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-            <div className="bg-blue-50 border border-blue-100 p-6 rounded-lg flex gap-4 items-start mt-6">
-              <Info className="text-blue-600 shrink-0 mt-1" />
-              <div>
-                  <h4 className="font-bold text-blue-900">Safety Checklist</h4>
-                  <p className="text-sm text-blue-800 mt-1">Always ensure the transformer is de-energized and grounded before performing any off-line diagnostic tests. Disconnect bushings from surge arresters.</p>
-              </div>
-            </div>
-          </>
-        )}
+      <Tabs tabs={['Methods', 'Commissioning Gate']} activeTab={tab} onChange={setTab} />
 
-        {activeTab === 'Virtual Commissioning Simulator' && (
-          <div className="grid md:grid-cols-2 gap-6">
-             <Card title="Pre-Energization Checklist">
-                <p className="text-sm text-slate-600 mb-4">Enter field test results to validate readiness for energization.</p>
-                <div className="space-y-4">
-                   <div>
-                      <label htmlFor="input-TestingSuite-1" className="input-label">Insulation Resistance (MΩ)</label>
-                      <input id="input-TestingSuite-1" type="number" value={simInput.ir} onChange={e => setSimInput({...simInput, ir: Number(e.target.value)})} className="input-field" />
-                      <span className="text-xs text-slate-400">Min Limit: 1000 MΩ</span>
-                   </div>
-                   <div>
-                      <label htmlFor="input-TestingSuite-2" className="input-label">Ratio Error (%)</label>
-                      <input id="input-TestingSuite-2" type="number" step="0.1" value={simInput.ratio} onChange={e => setSimInput({...simInput, ratio: Number(e.target.value)})} className="input-field" />
-                      <span className="text-xs text-slate-400">Max Limit: 0.5%</span>
-                   </div>
-                   <div>
-                      <label htmlFor="input-TestingSuite-3" className="input-label">Oil BDV (kV)</label>
-                      <input id="input-TestingSuite-3" type="number" value={simInput.bdv} onChange={e => setSimInput({...simInput, bdv: Number(e.target.value)})} className="input-field" />
-                      <span className="text-xs text-slate-400">Min Limit: 50 kV</span>
-                   </div>
-                   <Button onClick={checkCommissioning} className="w-full">Validate & Generate Permit</Button>
-                </div>
-             </Card>
-             
-             <div className="space-y-6">
-               {simStatus === 'pending' && (
-                  <div className="bg-slate-100 h-full rounded border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 p-8">
-                     <ClipboardCheck size={48} className="mb-4 opacity-50" />
-                     <p>Awaiting Input Data...</p>
-                  </div>
-               )}
-               {simStatus === 'approved' && (
-                  <div className="bg-green-50 h-full rounded border border-green-200 flex flex-col items-center justify-center text-green-800 p-8 text-center">
-                     <CheckCircle size={64} className="mb-4 text-green-600" />
-                     <h3 className="text-2xl font-bold mb-2">READY TO ENERGIZE</h3>
-                     <p className="text-sm">All critical parameters are within IEC/IEEE limits. Interlock released.</p>
-                  </div>
-               )}
-               {simStatus === 'rejected' && (
-                  <div className="bg-red-50 h-full rounded border border-red-200 flex flex-col items-center justify-center text-red-800 p-8 text-center">
-                     <Unlock size={64} className="mb-4 text-red-600" />
-                     <h3 className="text-2xl font-bold mb-2">LOCKOUT ENGAGED</h3>
-                     <p className="text-sm">One or more parameters failed acceptance criteria. Do not energize.</p>
-                  </div>
-               )}
-             </div>
-          </div>
-        )}
-        
-        <SocialShare />
-     </div>
+      {tab === 'Methods' && (
+        <div className="space-y-6">
+          <Card title="Core test methods">
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th className="px-3 py-2 text-left">Method</th>
+                    <th className="px-3 py-2 text-left">Reference</th>
+                    <th className="px-3 py-2 text-left">Purpose</th>
+                    <th className="px-3 py-2 text-left">Output</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {testMethods.map((method) => (
+                    <tr key={method.name}>
+                      <td className="px-3 py-3 font-medium text-slate-800">{method.name}</td>
+                      <td className="px-3 py-3 text-slate-600">{method.standard}</td>
+                      <td className="px-3 py-3 text-slate-600">{method.purpose}</td>
+                      <td className="px-3 py-3 text-slate-600">{method.output}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          <Alert
+            type="info"
+            title="Safety baseline"
+            message="All offline tests require isolation, lockout/tagout, grounding verification, and site-specific permit controls before execution."
+          />
+        </div>
+      )}
+
+      {tab === 'Commissioning Gate' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card title="Pre-energization inputs">
+            <div className="space-y-4">
+              <InputField
+                id="ir"
+                label="Insulation resistance"
+                value={input.insulationResistance}
+                unit="MΩ"
+                onChange={(value) => setInput((prev) => ({ ...prev, insulationResistance: value }))}
+              />
+              <InputField
+                id="ratio-error"
+                label="Ratio error"
+                value={input.ratioError}
+                unit="%"
+                step={0.01}
+                onChange={(value) => setInput((prev) => ({ ...prev, ratioError: value }))}
+              />
+              <InputField
+                id="bdv"
+                label="Oil BDV"
+                value={input.oilBdv}
+                unit="kV"
+                onChange={(value) => setInput((prev) => ({ ...prev, oilBdv: value }))}
+              />
+              <Button onClick={() => setSubmitted(true)} className="w-full">
+                Evaluate commissioning gate
+              </Button>
+            </div>
+          </Card>
+
+          <Card title="Decision output">
+            {!submitted && <p className="text-sm text-slate-500">Submit measured values to evaluate readiness.</p>}
+
+            {submitted && result.passed && (
+              <Alert
+                type="success"
+                title="Ready for controlled energization"
+                message="All configured screening checks passed. Proceed only after final safety and protection checks."
+              />
+            )}
+
+            {submitted && !result.passed && (
+              <div className="space-y-3">
+                <Alert
+                  type="error"
+                  title="Lockout maintained"
+                  message="One or more acceptance checks failed. Correct findings before energization."
+                />
+                <ul className="list-disc space-y-2 pl-5 text-sm text-slate-700">
+                  {result.issues.map((issue) => (
+                    <li key={issue}>{issue}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
   );
 };
